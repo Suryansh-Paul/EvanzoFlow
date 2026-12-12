@@ -2,6 +2,7 @@ package com.evan.careerflow.controller;
 
 import com.evan.careerflow.dtos.JdGenerateRequest;
 import com.evan.careerflow.dtos.JdGenerateResponse;
+import com.evan.careerflow.dtos.JobGapAnalysisResponse;
 import com.evan.careerflow.dtos.ResumeScoreResponse;
 import com.evan.careerflow.service.AiFeatureService;
 import org.springframework.http.MediaType;
@@ -33,5 +34,11 @@ public class AiController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "targetRole", defaultValue = "Software Engineer") String targetRole) {
         return ResponseEntity.ok(aiFeatureService.scoreResume(file, targetRole));
+    }
+    @PostMapping(value = "/job-gap", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<JobGapAnalysisResponse> analyzeJobGap(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("jobDescription") String jobDescription) {
+        return ResponseEntity.ok(aiFeatureService.analyzeJobGap(file, jobDescription));
     }
 }
