@@ -2,17 +2,24 @@ package com.evan.careerflow.service;
 
 import com.evan.careerflow.dtos.JdGenerateRequest;
 import com.evan.careerflow.dtos.JdGenerateResponse;
+import com.evan.careerflow.dtos.ResumeScoreResponse;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper; // If red, delete and press Alt + Enter on ObjectMapper
+import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class AiFeatureService {
 
     private final GeminiService geminiService;
+    private final PdfTextExtractorService pdfTextExtractorService;
     private final ObjectMapper objectMapper;
 
-    public AiFeatureService(GeminiService geminiService, ObjectMapper objectMapper) {
+    public AiFeatureService(
+            GeminiService geminiService,
+            PdfTextExtractorService pdfTextExtractorService,
+            ObjectMapper objectMapper) {
         this.geminiService = geminiService;
+        this.pdfTextExtractorService = pdfTextExtractorService;
         this.objectMapper = objectMapper;
     }
 
@@ -44,5 +51,37 @@ public class AiFeatureService {
 
         String jsonResponse = geminiService.generateJson(prompt);
         return objectMapper.readValue(jsonResponse, JdGenerateResponse.class);
+    }
+
+    public ResumeScoreResponse scoreResume(MultipartFile file, String targetRole) {
+        String resumeText = pdfTextExtractorService.extractText(file);
+
+        if (resumeText.isBlank()) {
+            throw new IllegalArgumentException("Could not extract readable text from the uploaded PDF");
+        }
+
+        String prompt = """
+                You are an expert ATS (Applicant Tracking System) evaluator and senior tech recruiter.
+                Evaluate the following resume for the target role: %s
+                
+                Resume Text:
+                %s
+                
+                Return ONLY a valid JSON object matching this exact structure:
+                {
+                  "overallScore": 0,
+                  "atsScore": 0,
+                  "strengths": ["strength 1", "strength 2", "strength 3"],
+                  "weaknesses": ["weakness 1", "weakness 2", "weakness 3"],
+                  "missingKeywords": ["keyword1", "keyword2", "keyword3", "keyword4"],
+                  "improvementTips": ["actionable tip 1", "actionable tip 2", "actionable tip 3"]
+                }
+                Scoring rules:
+                - overallScore and atsScore must be integers between 0 and 100.
+                - Be honest, specific, and concise.
+                """.formatted(targetRole, resumeText);
+
+        String jsonResponse = geminiService.generateJson(prompt);
+        return objectMapper.readValue(jsonResponse, ResumeScoreResponse.class);
     }
 }
