@@ -2,12 +2,16 @@ package com.evan.careerflow.controller;
 
 import com.evan.careerflow.dtos.JdGenerateRequest;
 import com.evan.careerflow.dtos.JdGenerateResponse;
+import com.evan.careerflow.dtos.ResumeScoreResponse;
 import com.evan.careerflow.service.AiFeatureService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/ai")
@@ -22,5 +26,12 @@ public class AiController {
     @PostMapping("/generate-jd")
     public ResponseEntity<JdGenerateResponse> generateJobDescription(@RequestBody JdGenerateRequest request) {
         return ResponseEntity.ok(aiFeatureService.generateJobDescription(request));
+    }
+
+    @PostMapping(value = "/score-resume", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResumeScoreResponse> scoreResume(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "targetRole", defaultValue = "Software Engineer") String targetRole) {
+        return ResponseEntity.ok(aiFeatureService.scoreResume(file, targetRole));
     }
 }
