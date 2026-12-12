@@ -2,6 +2,7 @@ package com.evan.careerflow.service;
 
 import com.evan.careerflow.dtos.JdGenerateRequest;
 import com.evan.careerflow.dtos.JdGenerateResponse;
+import com.evan.careerflow.dtos.JobGapAnalysisResponse;
 import com.evan.careerflow.dtos.ResumeScoreResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -52,7 +53,44 @@ public class AiFeatureService {
         String jsonResponse = geminiService.generateJson(prompt);
         return objectMapper.readValue(jsonResponse, JdGenerateResponse.class);
     }
+    public JobGapAnalysisResponse analyzeJobGap(MultipartFile file, String jobDescription) {
+        String resumeText = pdfTextExtractorService.extractText(file);
 
+        if (resumeText.isBlank()) {
+            throw new IllegalArgumentException("Could not extract readable text from the uploaded resume");
+        }
+        if (jobDescription == null || jobDescription.isBlank()) {
+            throw new IllegalArgumentException("Job description cannot be empty");
+        }
+
+        String prompt = """
+                You are an expert technical recruiter and career coach.
+                Compare the candidate's resume against the provided job description and perform a detailed gap analysis.
+                
+                Job Description:
+                %s
+                
+                Candidate Resume:
+                %s
+                
+                Return ONLY a valid JSON object matching this exact structure:
+                {
+                  "matchPercentage": 0,
+                  "verdict": "Strong Match | Moderate Match | Low Match",
+                  "matchedSkills": ["skill1", "skill2", "skill3"],
+                  "missingSkills": ["missingSkill1", "missingSkill2"],
+                  "experienceGaps": ["gap 1", "gap 2"],
+                  "resumeTailoringTips": ["actionable tip 1", "actionable tip 2", "actionable tip 3"]
+                }
+                Rules:
+                - matchPercentage must be an integer between 0 and 100.
+                - verdict must be one of: "Strong Match", "Moderate Match", or "Low Match".
+                - Keep points specific to this resume and job description.
+                """.formatted(jobDescription, resumeText);
+
+        String jsonResponse = geminiService.generateJson(prompt);
+        return objectMapper.readValue(jsonResponse, JobGapAnalysisResponse.class);
+    }
     public ResumeScoreResponse scoreResume(MultipartFile file, String targetRole) {
         String resumeText = pdfTextExtractorService.extractText(file);
 
