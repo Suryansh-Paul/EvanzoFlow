@@ -1,9 +1,6 @@
 package com.evan.careerflow.service;
 
-import com.evan.careerflow.dtos.JdGenerateRequest;
-import com.evan.careerflow.dtos.JdGenerateResponse;
-import com.evan.careerflow.dtos.JobGapAnalysisResponse;
-import com.evan.careerflow.dtos.ResumeScoreResponse;
+import com.evan.careerflow.dtos.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.ObjectMapper;
@@ -53,6 +50,46 @@ public class AiFeatureService {
         String jsonResponse = geminiService.generateJson(prompt);
         return objectMapper.readValue(jsonResponse, JdGenerateResponse.class);
     }
+
+    public CandidateAnalysisResponse analyzeCandidate(MultipartFile file, String jobTitle, String jobDescription) {
+        String resumeText = pdfTextExtractorService.extractText(file);
+
+        if (resumeText.isBlank()) {
+            throw new IllegalArgumentException("Could not extract readable text from the uploaded resume");
+        }
+        if (jobDescription == null || jobDescription.isBlank()) {
+            throw new IllegalArgumentException("Job description cannot be empty");
+        }
+
+        String prompt = """
+                You are a senior technical hiring manager screening a candidate for the role of: %s
+                Evaluate the candidate's resume against the job description and produce a concise screening brief.
+                
+                Job Description:
+                %s
+                
+                Candidate Resume:
+                %s
+                
+                Return ONLY a valid JSON object matching this exact structure:
+                {
+                  "fitScore": 0,
+                  "recommendation": "Strong Hire | Interview | Maybe | Reject",
+                  "executiveSummary": "2-3 sentence recruiter-ready summary of the candidate's fit",
+                  "keyStrengths": ["strength 1", "strength 2", "strength 3"],
+                  "potentialRedFlags": ["red flag or gap 1", "red flag or gap 2"],
+                  "suggestedInterviewQuestions": ["targeted technical question 1", "targeted technical question 2", "targeted technical question 3"]
+                }
+                Rules:
+                - fitScore must be an integer between 0 and 100.
+                - recommendation must be one of: "Strong Hire", "Interview", "Maybe", or "Reject".
+                - Make suggestedInterviewQuestions specific to projects, skills, or gaps found in this resume.
+                """.formatted(jobTitle, jobDescription, resumeText);
+
+        String jsonResponse = geminiService.generateJson(prompt);
+        return objectMapper.readValue(jsonResponse, CandidateAnalysisResponse.class);
+    }
+
     public JobGapAnalysisResponse analyzeJobGap(MultipartFile file, String jobDescription) {
         String resumeText = pdfTextExtractorService.extractText(file);
 
