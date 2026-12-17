@@ -28,8 +28,13 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
-.env
 
 ### VS Code ###
 .vscode/
+
+### Environment & Secrets ###
+.env
+
+### Local Uploads & Archives ###
 uploads/
+backend.zip
