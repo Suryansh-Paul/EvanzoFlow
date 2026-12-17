@@ -7,6 +7,9 @@ import com.evan.careerflow.models.Company;
 import com.evan.careerflow.models.Job;
 import com.evan.careerflow.repo.CompanyRepo;
 import com.evan.careerflow.repo.JobRepo;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,17 +27,20 @@ public class JobService {
         this.companyRepo = companyRepo;
     }
 
+    @Cacheable(value = "jobs", key = "#page + '-' + #size")
     public Page<JobResponse> getAllJobs(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return jobRepo.findAll(pageable).map(this::mapToResponse);
     }
 
+    @Cacheable(value = "job", key = "#id")
     public JobResponse getJobById(int id) {
         Job job = jobRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with ID: " + id));
         return mapToResponse(job);
     }
 
+    @CacheEvict(value = "jobs", allEntries = true)
     public JobResponse createJob(JobRequest request, String employerEmail) {
         validateSalaryRange(request.getMinSalary(), request.getMaxSalary());
 
@@ -62,6 +68,10 @@ public class JobService {
         return mapToResponse(savedJob);
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "job", key = "#id"),
+            @CacheEvict(value = "jobs", allEntries = true)
+    })
     public JobResponse updateJob(int id, JobRequest request, String employerEmail) {
         validateSalaryRange(request.getMinSalary(), request.getMaxSalary());
 
@@ -89,6 +99,10 @@ public class JobService {
         return mapToResponse(updatedJob);
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "job", key = "#id"),
+            @CacheEvict(value = "jobs", allEntries = true)
+    })
     public void deleteJob(int id, String employerEmail) {
         Job existingJob = jobRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found with ID: " + id));
