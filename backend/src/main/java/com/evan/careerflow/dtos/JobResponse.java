@@ -2,6 +2,7 @@ package com.evan.careerflow.dtos;
 
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -9,7 +10,9 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobResponse {
+public class JobResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private Integer id;
     private String title;
