@@ -8,10 +8,10 @@ import com.evan.careerflow.models.Skill;
 import com.evan.careerflow.models.User;
 import com.evan.careerflow.repo.SkillRepo;
 import com.evan.careerflow.repo.UserRepo;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,7 +27,12 @@ public class ProfileService {
 
     private final UserRepo userRepo;
     private final SkillRepo skillRepo;
-    private final String UPLOAD_DIR = "uploads/";
+
+    @Value("${app.upload.dir:C:/Projects/Careerflow/uploads}")
+    private String uploadDir;
+
+    @Value("${app.base-url:http://localhost:8080}")
+    private String baseUrl;
 
     public ProfileService(UserRepo userRepo, SkillRepo skillRepo) {
         this.userRepo = userRepo;
@@ -74,26 +79,26 @@ public class ProfileService {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        Path uploadPath = Paths.get(UPLOAD_DIR);
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
 
-        String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
+        String rawName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "profile.jpg";
+        String originalFilename = StringUtils.cleanPath(rawName);
         String extension = "";
-        if (originalFilename.contains(".")) {
-            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+        int dotIndex = originalFilename.lastIndexOf(".");
+        if (dotIndex >= 0) {
+            extension = originalFilename.substring(dotIndex);
         }
 
         String newFilename = UUID.randomUUID().toString() + extension;
-        Path filePath = uploadPath.resolve(newFilename);
+        Path filePath = uploadPath.resolve(newFilename).normalize();
 
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
-        String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/images/")
-                .path(newFilename)
-                .toUriString();
+        String cleanBaseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String fileDownloadUri = cleanBaseUrl + "/uploads/" + newFilename;
 
         user.setProfileImageUrl(fileDownloadUri);
         User updatedUser = userRepo.save(user);
