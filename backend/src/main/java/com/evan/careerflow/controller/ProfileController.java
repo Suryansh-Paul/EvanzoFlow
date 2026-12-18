@@ -10,7 +10,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.security.Principal;
 
 @RestController
@@ -54,15 +53,11 @@ public class ProfileController {
     }
 
     @PostMapping("/me/picture")
-    public ResponseEntity<?> uploadProfilePicture(
+    public ResponseEntity<ProfileResponse> uploadProfilePicture(
             @RequestParam("file") MultipartFile file,
             Principal principal) {
-        try {
-            ProfileResponse response = profileService.uploadProfilePicture(principal.getName(), file);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (IOException e) {
-            return new ResponseEntity<>("Failed to upload image", HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        ProfileResponse response = profileService.uploadProfilePicture(principal.getName(), file);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @DeleteMapping("/me")
