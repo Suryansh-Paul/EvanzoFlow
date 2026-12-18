@@ -8,18 +8,10 @@ import com.evan.careerflow.models.Skill;
 import com.evan.careerflow.models.User;
 import com.evan.careerflow.repo.SkillRepo;
 import com.evan.careerflow.repo.UserRepo;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,16 +19,15 @@ public class ProfileService {
 
     private final UserRepo userRepo;
     private final SkillRepo skillRepo;
+    private final FileStorageService fileStorageService;
 
-    @Value("${app.upload.dir:C:/Projects/Careerflow/uploads}")
-    private String uploadDir;
-
-    @Value("${app.base-url:http://localhost:8080}")
-    private String baseUrl;
-
-    public ProfileService(UserRepo userRepo, SkillRepo skillRepo) {
+    public ProfileService(
+            UserRepo userRepo,
+            SkillRepo skillRepo,
+            FileStorageService fileStorageService) {
         this.userRepo = userRepo;
         this.skillRepo = skillRepo;
+        this.fileStorageService = fileStorageService;
     }
 
     public ProfileResponse getMyProfile(String email) {
@@ -75,32 +66,12 @@ public class ProfileService {
         return mapToResponse(updatedUser);
     }
 
-    public ProfileResponse uploadProfilePicture(String email, MultipartFile file) throws IOException {
+    public ProfileResponse uploadProfilePicture(String email, MultipartFile file) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
-        }
-
-        String rawName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "profile.jpg";
-        String originalFilename = StringUtils.cleanPath(rawName);
-        String extension = "";
-        int dotIndex = originalFilename.lastIndexOf(".");
-        if (dotIndex >= 0) {
-            extension = originalFilename.substring(dotIndex);
-        }
-
-        String newFilename = UUID.randomUUID().toString() + extension;
-        Path filePath = uploadPath.resolve(newFilename).normalize();
-
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-        String cleanBaseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-        String fileDownloadUri = cleanBaseUrl + "/uploads/" + newFilename;
-
-        user.setProfileImageUrl(fileDownloadUri);
+        String newImageUrl = fileStorageService.storeProfileImage(file);
+        user.setProfileImageUrl(newImageUrl);
         User updatedUser = userRepo.save(user);
 
         return mapToResponse(updatedUser);
@@ -122,12 +93,11 @@ public class ProfileService {
         if (req.getLocation() != null) user.setLocation(req.getLocation());
         if (req.getPhoneNumber() != null) user.setPhoneNumber(req.getPhoneNumber());
 
-        if (req.getSkillIds() != null && !req.getSkillIds().isEmpty()) {
-            List<Skill> skills = skillRepo.findAllById(req.getSkillIds());
-            user.setSkills(skills);
-        }
-
         if (user.getRole() == Role.CANDIDATE) {
+            if (req.getSkillIds() != null && !req.getSkillIds().isEmpty()) {
+                List<Skill> skills = skillRepo.findAllById(req.getSkillIds());
+                user.setSkills(skills);
+            }
             if (req.getTenthPercentage() != null) user.setTenthPercentage(req.getTenthPercentage());
             if (req.getTwelfthPercentage() != null) user.setTwelfthPercentage(req.getTwelfthPercentage());
             if (req.getSchoolName() != null) user.setSchoolName(req.getSchoolName());
