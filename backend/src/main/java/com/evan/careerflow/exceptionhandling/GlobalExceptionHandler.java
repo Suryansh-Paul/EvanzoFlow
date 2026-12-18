@@ -1,6 +1,8 @@
 package com.evan.careerflow.exceptionhandling;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +20,8 @@ import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationExceptions(
@@ -61,7 +65,7 @@ public class GlobalExceptionHandler {
         response.setTimestamp(LocalDateTime.now());
         response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
         response.setError(HttpStatus.PAYLOAD_TOO_LARGE.getReasonPhrase());
-        response.setMessage("Uploaded file is too large. Please upload a smaller PDF or DOCX.");
+        response.setMessage("Uploaded file is too large. Maximum allowed size is 5 MB.");
         response.setPath(request.getDescription(false).replace("uri=", ""));
 
         return new ResponseEntity<>(response, HttpStatus.PAYLOAD_TOO_LARGE);
@@ -101,6 +105,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(
             Exception ex, WebRequest request) {
+
+        log.error("Unhandled exception on {}", request.getDescription(false), ex);
 
         ErrorResponse response = new ErrorResponse();
         response.setTimestamp(LocalDateTime.now());
