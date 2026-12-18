@@ -8,30 +8,37 @@ import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 @Service
 public class PdfTextExtractorService {
 
+    private final FileStorageService fileStorageService;
+
+    public PdfTextExtractorService(FileStorageService fileStorageService) {
+        this.fileStorageService = fileStorageService;
+    }
+
     public String extractText(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Uploaded resume file is empty");
+        byte[] bytes = fileStorageService.validateAndReadResume(file);
+        return extractTextFromBytes(bytes, file.getOriginalFilename());
+    }
+
+    public String extractTextFromBytes(byte[] bytes, String filename) {
+        if (bytes == null || bytes.length == 0) {
+            throw new IllegalArgumentException("Resume file is empty");
         }
 
-        String filename = file.getOriginalFilename() != null
-                ? file.getOriginalFilename().toLowerCase()
-                : "";
-
+        String cleanName = filename == null ? "" : filename.split("\\?")[0].toLowerCase();
         try {
-            if (filename.endsWith(".pdf")) {
-                try (PDDocument document = Loader.loadPDF(file.getBytes())) {
+            if (cleanName.endsWith(".pdf")) {
+                try (PDDocument document = Loader.loadPDF(bytes)) {
                     return cleanText(new PDFTextStripper().getText(document));
                 }
-            } else if (filename.endsWith(".docx")) {
-                try (InputStream is = file.getInputStream();
+            } else if (cleanName.endsWith(".docx")) {
+                try (InputStream is = new ByteArrayInputStream(bytes);
                      XWPFDocument doc = new XWPFDocument(is);
                      XWPFWordExtractor extractor = new XWPFWordExtractor(doc)) {
                     return cleanText(extractor.getText());
@@ -40,28 +47,7 @@ public class PdfTextExtractorService {
                 throw new IllegalArgumentException("Unsupported file format. Please upload a PDF or DOCX file.");
             }
         } catch (IOException e) {
-            throw new RuntimeException("Failed to extract text from uploaded resume", e);
-        }
-    }
-
-    public String extractTextFromPath(Path filePath) {
-        String filename = filePath.getFileName().toString().toLowerCase();
-        try {
-            if (filename.endsWith(".pdf")) {
-                try (PDDocument document = Loader.loadPDF(filePath.toFile())) {
-                    return cleanText(new PDFTextStripper().getText(document));
-                }
-            } else if (filename.endsWith(".docx")) {
-                try (InputStream is = Files.newInputStream(filePath);
-                     XWPFDocument doc = new XWPFDocument(is);
-                     XWPFWordExtractor extractor = new XWPFWordExtractor(doc)) {
-                    return cleanText(extractor.getText());
-                }
-            } else {
-                throw new IllegalArgumentException("Unsupported file format: " + filename);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to extract text from resume at: " + filePath, e);
+            throw new RuntimeException("Failed to extract text from resume", e);
         }
     }
 
