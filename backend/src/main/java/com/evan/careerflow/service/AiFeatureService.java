@@ -13,8 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.Path;
-
 @Service
 public class AiFeatureService {
 
@@ -98,17 +96,18 @@ public class AiFeatureService {
             throw new IllegalArgumentException("Associated job not found for application ID: " + applicationId);
         }
 
-        String storedPath = application.getResumeLink();
-        Path resumePath;
+        String fileUrlUsed = application.getResumeLink();
+        byte[] resumeBytes;
         try {
-            resumePath = fileStorageService.resolveResumePath(storedPath);
+            resumeBytes = fileStorageService.downloadResumeBytes(fileUrlUsed);
         } catch (IllegalArgumentException ex) {
             Resume latestResume = resumeRepo.findTopByUserIdOrderByUploadedAtDesc(application.getCandidate().getId())
                     .orElseThrow(() -> new IllegalArgumentException("No valid stored resume file found for this applicant"));
-            resumePath = fileStorageService.resolveResumePath(latestResume.getFileUrl());
+            fileUrlUsed = latestResume.getFileUrl();
+            resumeBytes = fileStorageService.downloadResumeBytes(fileUrlUsed);
         }
 
-        String resumeText = pdfTextExtractorService.extractTextFromPath(resumePath);
+        String resumeText = pdfTextExtractorService.extractTextFromBytes(resumeBytes, fileUrlUsed);
         if (resumeText.isBlank()) {
             throw new IllegalArgumentException("Could not extract readable text from the applicant's resume");
         }
@@ -149,8 +148,8 @@ public class AiFeatureService {
                     .orElseThrow(() -> new IllegalArgumentException("No uploaded resume found. Please upload a resume first."));
         }
 
-        Path resumePath = fileStorageService.resolveResumePath(resume.getFileUrl());
-        String resumeText = pdfTextExtractorService.extractTextFromPath(resumePath);
+        byte[] resumeBytes = fileStorageService.downloadResumeBytes(resume.getFileUrl());
+        String resumeText = pdfTextExtractorService.extractTextFromBytes(resumeBytes, resume.getFileUrl());
 
         if (resumeText.isBlank()) {
             throw new IllegalArgumentException("Could not extract readable text from the saved resume");
