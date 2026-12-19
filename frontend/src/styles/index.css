@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #050505;
+  --line: rgba(255, 255, 255, 0.06);
+  --line-2: rgba(255, 255, 255, 0.08);
+  --line-3: rgba(255, 255, 255, 0.12);
+  --accent: #ffffff;
+  --accent-soft: #e4e4e7;
+  --navbar-h: 64px;
+  color-scheme: dark;
+}
+
+@layer base {
+  /* One document scrollbar; fixed navbar/sidebar never create a second scroll area. */
+  html { background: #050505; scrollbar-gutter: stable; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    @apply bg-ink text-fg font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    letter-spacing: -0.006em;
+    min-height: 100vh;
+  }
+  ::selection { background: rgba(255, 255, 255, 0.22); color: #fff; }
+  :focus-visible { outline: 2px solid rgba(255, 255, 255, 0.75); outline-offset: 2px; border-radius: 6px; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+  h1, h2, h3, h4 { @apply tracking-tight; }
+  * { scrollbar-width: thin; scrollbar-color: #2a2a2a transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #232323; border-radius: 10px; border: 2px solid #050505; }
+  ::-webkit-scrollbar-thumb:hover { background: #333; }
+}
+
+@layer components {
+  .surface {
+    @apply bg-surface rounded-lg;
+    border: 1px solid #1F1F1F;
+  }
+  .surface-interactive {
+    @apply bg-surface rounded-lg transition-[border-color,background-color,transform] duration-200;
+    border: 1px solid #1F1F1F;
+  }
+  .surface-interactive:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background-color: #0d0d0d;
+  }
+  .eyebrow { @apply text-[13px] font-medium tracking-normal text-fg-3; }
+  .field-control {
+    @apply w-full rounded-md border border-line-3 bg-surface-2 px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-3
+      transition-[border-color,box-shadow] duration-150;
+  }
+  .field-control:hover { border-color: rgba(255, 255, 255, 0.2); }
+  .field-control:focus {
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
+  }
+  .field-control[aria-invalid='true'] { border-color: rgba(248, 113, 113, 0.6); }
+  .field-control:disabled { @apply opacity-50 cursor-not-allowed; }
+  select.field-control, input[type='datetime-local'].field-control { color-scheme: dark; }
+
+  .skeleton { @apply relative overflow-hidden rounded-md bg-white/[0.04]; }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+
+  .tooltip-host { position: relative; }
+  .tooltip {
+    @apply pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-line-3 bg-surface-4 px-2.5 py-1.5 text-xs text-fg opacity-0 shadow-pop transition-opacity duration-150;
+  }
+  .tooltip-host:hover .tooltip, .tooltip-host:focus-visible .tooltip { opacity: 1; }
+}
+
+
+@layer components {
+  /* Editorial pairing: confident tight sans for the phrase, refined serif for the accent. */
+  .display { font-family: 'Instrument Serif', ui-serif, Georgia, serif; font-weight: 400; letter-spacing: -0.018em; line-height: 1.06; }
+  .display-sans { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.045em; line-height: 1.04; }
+  .serif-accent { font-family: 'Instrument Serif', ui-serif, Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.1em; }
+}
+
+@layer components {
+  /* Translucent dark glass for secondary surfaces. */
+  .glass { background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .pill { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium text-fg-2; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after { display: none; }
+}

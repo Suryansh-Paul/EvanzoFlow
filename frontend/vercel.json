@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/esco-api/:path*",
+      "destination": "https://ec.europa.eu/esco/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
