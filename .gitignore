@@ -1,0 +1,15 @@
+# Local uploads and archives
+uploads/
+backend.zip
+*.log
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
