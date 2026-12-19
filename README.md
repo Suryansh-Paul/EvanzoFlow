@@ -1,38 +1,27 @@
 <div align="center">
 
 <h1>
-  <img src="./frontend/public/favicon.svg" alt="EvanzoFlow logo" width="32" height="32" />
-  EvanzoFlow
+  <img src="./frontend/public/favicon.svg" alt="EvanzoFlow logo" width="44" height="44" />&nbsp;&nbsp;EvanzoFlow
 </h1>
 
 <a href="https://evanzoflow.vercel.app">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&pause=1000&color=2F81F7&center=true&width=780&lines=AI-Powered+Full-Stack+Job+Portal+%26+Career+Pipeline;AI+Resume+Analyzer+%2B+JD+Generator+%2B+Job-Fit+Matching;Spring+Boot+%2B+React+%2B+TiDB+Cloud+%2B+Redis;Gemini+AI+%2B+Cloudinary+%2B+JWT+Security;Deployed+on+Vercel+%26+Render+(Singapore)" alt="EvanzoFlow — AI-Powered Full-Stack Job Portal & Career Pipeline" />
+  <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=500&size=19&duration=2600&pause=1100&color=A1A1AA&center=true&vCenter=true&width=760&height=42&lines=AI-Powered+Full-Stack+Job+Portal+%26+Career+Pipeline;AI+Resume+Analyzer+%2B+JD+Generator+%2B+Job-Fit+Matching;Spring+Boot+%2B+React+%2B+TiDB+Cloud+%2B+Redis+%2B+Gemini+AI;Deployed+on+Vercel+%26+Render+(Singapore)" alt="EvanzoFlow — AI-Powered Full-Stack Job Portal & Career Pipeline" />
 </a>
-
-
-
 
 <br /><br />
 
-[![Live App](https://img.shields.io/badge/LIVE_APP-evanzoflow.vercel.app-09090B?style=for-the-badge&logo=vercel&logoColor=white)](https://evanzoflow.vercel.app)
-[![Live API](https://img.shields.io/badge/LIVE_API-/api/jobs-18181B?style=for-the-badge&logo=render&logoColor=white)](https://evanzoflow-api.onrender.com/api/jobs)
-[![Status](https://img.shields.io/badge/STATUS-LIVE_v1.0-10B981?style=for-the-badge)](#live-deployment)
-[![License](https://img.shields.io/badge/LICENSE-MIT-3B82F6?style=for-the-badge)](./LICENSE)
+[![Live App](https://img.shields.io/badge/LIVE_APP-evanzoflow.vercel.app-18181B?style=for-the-badge&labelColor=09090B&logo=vercel&logoColor=F4F4F5)](https://evanzoflow.vercel.app)
+[![Status](https://img.shields.io/badge/STATUS-LIVE_v1.0-065F46?style=for-the-badge&labelColor=09090B)](https://evanzoflow.vercel.app)
 
-<br />
+<br /><br />
 
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
-<br />
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![TiDB Cloud](https://img.shields.io/badge/TiDB_Cloud-DC150B?style=for-the-badge&logo=mysql&logoColor=white)
-![Upstash Redis](https://img.shields.io/badge/Upstash_Redis-00E9A3?style=for-the-badge&logo=redis&logoColor=09090B)
-![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
-![Gemini AI](https://img.shields.io/badge/Gemini_AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Java](https://img.shields.io/badge/Java-141417?style=flat-square&logo=openjdk&logoColor=E4E4E7)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-141417?style=flat-square&logo=springboot&logoColor=E4E4E7)
+![React](https://img.shields.io/badge/React-141417?style=flat-square&logo=react&logoColor=E4E4E7)
+![TiDB Cloud](https://img.shields.io/badge/TiDB_Cloud-141417?style=flat-square&logo=mysql&logoColor=E4E4E7)
+![Redis](https://img.shields.io/badge/Upstash_Redis-141417?style=flat-square&logo=redis&logoColor=E4E4E7)
+![Cloudinary](https://img.shields.io/badge/Cloudinary-141417?style=flat-square&logo=cloudinary&logoColor=E4E4E7)
+![Gemini AI](https://img.shields.io/badge/Gemini_AI-141417?style=flat-square&logo=googlegemini&logoColor=E4E4E7)
 
 </div>
 
@@ -48,7 +37,7 @@
   <tr>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/file-search.svg?color=%23EC4899&height=44](https://api.iconify.design/lucide/file-search.svg?color=%23EC4899&height=44)" alt="AI Resume Analyzer" />
+      <img src="./docs/icons/ai-resume.svg" alt="AI Resume Analyzer" width="44" height="44" />
       <h3>AI Resume Analyzer</h3>
       <p>
         Extracts resume text via <code>PdfTextExtractorService</code> and sends it to the <strong>Google Gemini API</strong> (<code>AiFeatureService</code>) for structured resume review and feedback.
@@ -57,7 +46,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/pen-tool.svg?color=%23A855F7&height=44](https://api.iconify.design/lucide/pen-tool.svg?color=%23A855F7&height=44)" alt="AI JD Generator" />
+      <img src="./docs/icons/ai-jd.svg" alt="AI JD Generator" width="44" height="44" />
       <h3>AI JD Generator</h3>
       <p>
         Helps employers draft structured, ready-to-publish job descriptions with responsibilities, requirements, and nice-to-have skills using <strong>Gemini AI</strong>.
@@ -66,7 +55,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/target.svg?color=%23F43F5E&height=44](https://api.iconify.design/lucide/target.svg?color=%23F43F5E&height=44)" alt="AI Job-Fit Matching" />
+      <img src="./docs/icons/ai-match.svg" alt="AI Job-Fit Matching" width="44" height="44" />
       <h3>AI Job-Fit Matching</h3>
       <p>
         Evaluates candidate resumes against job listings to generate AI-backed fit scoring and matching insights directly inside the hiring workflow.
@@ -77,7 +66,7 @@
   <tr>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/search.svg?color=%2338BDF8&height=44](https://api.iconify.design/lucide/search.svg?color=%2338BDF8&height=44)" alt="Job Discovery" />
+      <img src="./docs/icons/jobs.svg" alt="Job Discovery" width="44" height="44" />
       <h3>Job Discovery &amp; Filters</h3>
       <p>
         Paginated job board (<code>GET /api/jobs</code>) backed by <code>JobController</code> and <code>JobService</code>, supporting search and filtering by title, skill, or location.
@@ -86,7 +75,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/layers.svg?color=%2310B981&height=44](https://api.iconify.design/lucide/layers.svg?color=%2310B981&height=44)" alt="Application Pipeline" />
+      <img src="./docs/icons/pipeline.svg" alt="Application Pipeline" width="44" height="44" />
       <h3>Application Pipeline</h3>
       <p>
         End-to-end submission and status tracking managed through <code>ApplicationController</code>, <code>ApplicationService</code>, and <code>ApplicationRepo</code> on TiDB Cloud.
@@ -95,7 +84,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/calendar.svg?color=%23F59E0B&height=44](https://api.iconify.design/lucide/calendar.svg?color=%23F59E0B&height=44)" alt="Interview Scheduling" />
+      <img src="./docs/icons/interviews.svg" alt="Interview Scheduling" width="44" height="44" />
       <h3>Interview Scheduling</h3>
       <p>
         Dedicated <code>InterviewService</code> workflow linked with applications to schedule and track upcoming candidate interviews, with optional Google Maps location preview.
@@ -106,7 +95,7 @@
   <tr>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/shield.svg?color=%2322C55E&height=44](https://api.iconify.design/lucide/shield.svg?color=%2322C55E&height=44)" alt="Auth & Security" />
+      <img src="./docs/icons/security.svg" alt="Auth & Security" width="44" height="44" />
       <h3>Role-Based Auth &amp; JWT</h3>
       <p>
         Separate <strong>Candidate</strong> and <strong>Employer</strong> route gates in <code>App.jsx</code>, protected by Spring Security, stateless HS256 JWT tokens, and BCrypt password hashing.
@@ -115,7 +104,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/briefcase.svg?color=%2360A5FA&height=44](https://api.iconify.design/lucide/briefcase.svg?color=%2360A5FA&height=44)" alt="Company Directory & Profiles" />
+      <img src="./docs/icons/companies.svg" alt="Company Directory & Profiles" width="44" height="44" />
       <h3>Companies &amp; Profiles</h3>
       <p>
         Company directory (<code>CompanyService</code>) with verification flags, plus guided candidate onboarding (<code>ProfileService</code>) and profile-completion tracking.
@@ -124,7 +113,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/bar-chart-2.svg?color=%23FBBF24&height=44](https://api.iconify.design/lucide/bar-chart-2.svg?color=%23FBBF24&height=44)" alt="Dashboard Metrics" />
+      <img src="./docs/icons/dashboard.svg" alt="Dashboard Metrics" width="44" height="44" />
       <h3>Dashboard Metrics</h3>
       <p>
         <code>DashboardService</code> aggregates submitted applications, scheduled interviews, active offers, and profile-completion status in one personal workspace.
@@ -135,7 +124,7 @@
   <tr>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/cloud.svg?color=%236366F1&height=44](https://api.iconify.design/lucide/cloud.svg?color=%236366F1&height=44)" alt="Resume Hub & Cloudinary" />
+      <img src="./docs/icons/resumes.svg" alt="Resume Hub & Cloudinary" width="44" height="44" />
       <h3>Resume Hub &amp; Cloudinary</h3>
       <p>
         Profile avatars and PDF/DOCX resumes are uploaded and delivered via <strong>Cloudinary</strong> (<code>ResumeService</code> &amp; <code>FileStorageService</code>) with cloud-name URL checks.
@@ -144,7 +133,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/file-text.svg?color=%2314B8A6&height=44](https://api.iconify.design/lucide/file-text.svg?color=%2314B8A6&height=44)" alt="PDF Text Extraction" />
+      <img src="./docs/icons/pdf.svg" alt="PDF Text Extraction" width="44" height="44" />
       <h3>PDF Text Extraction</h3>
       <p>
         Server-side resume parsing via <code>PdfTextExtractorService</code> pulls structured text from stored documents before feeding them into Gemini AI workflows.
@@ -153,10 +142,10 @@
     </td>
     <td width="33%" align="center" valign="top">
       <br />
-      <img src="[https://api.iconify.design/lucide/zap.svg?color=%2300E9A3&height=44](https://api.iconify.design/lucide/zap.svg?color=%2300E9A3&height=44)" alt="Redis Cache & ESCO API" />
+      <img src="./docs/icons/cache.svg" alt="Redis Cache & ESCO API" width="44" height="44" />
       <h3>Redis Cache &amp; ESCO Skills</h3>
       <p>
-        TLS-encrypted <strong>Upstash Redis</strong> caching (<code>GET</code>/<code>SET</code>/<code>UNLINK</code>) plus a Vercel <code>/esco-api</code> rewrite proxy for CORS-free live skill autocomplete.
+        TLS-encrypted <strong>Upstash Redis</strong> caching (<code>GET</code>/<code>SET</code>/<code>UNLINK</code>) plus a Vercel <code>/esco-api</code> rewrite proxy for CORS-free live skill suggestions.
       </p>
       <br />
     </td>
@@ -339,7 +328,7 @@ EvanzoFlow/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/suryansh-paul/evanzoflow.git
+git clone [https://github.com/suryansh-paul/evanzoflow.git](https://github.com/suryansh-paul/evanzoflow.git)
 cd evanzoflow
 ```
 
@@ -409,14 +398,12 @@ docker run -p 8080:8080 --env-file .env evanzoflow-api
 | **No Hardcoded Secrets** | API keys, DB passwords, Redis tokens, and JWT secrets are injected via environment variables in Render/Vercel and excluded from Git |
 | **Stateless JWT Auth** | Protected routes are guarded by Spring Security using HS256 JWTs signed with a fresh 512-bit (64-character Base64) production secret |
 | **Password Hashing** | Passwords are hashed using Spring Security's BCrypt adaptive encoder |
-| **Strict CORS Allowlist** | Production `CORS_ALLOWED_ORIGINS` trusts only `[https://evanzoflow.vercel.app](https://evanzoflow.vercel.app)` (no wildcard `*` or `localhost` origins) |
+| **Strict CORS Allowlist** | Production `CORS_ALLOWED_ORIGINS` trusts only `https://evanzoflow.vercel.app` (no wildcard `*` or `localhost` origins) |
 | **Encrypted Cloud Transport** | TiDB Cloud enforces TLS (`VERIFY_IDENTITY`, TLS 1.2/1.3) and Upstash Redis communicates over TLS/SSL |
 | **Parameterized Persistence** | Database operations go through Spring Data JPA / Hibernate, protecting standard queries against SQL injection |
 | **Media URL Validation** | Cloudinary cloud-name validation checks resume download URLs |
 
 ---
-
-
 
 ## License
 
@@ -438,6 +425,6 @@ This project is licensed under the **MIT License** — see the [`LICENSE`](./LIC
 
 <br />
 
-<sub>Built by <a href="[https://github.com/Suryansh-Paul](https://github.com/Suryansh-Paul)">Suryansh Paul</a> &bull; Full-Stack Java &amp; React Portfolio Project</sub>
+<sub>Built by <a href="https://github.com/Suryansh-Paul">Suryansh Paul</a> &bull; Full-Stack Java &amp; React Portfolio Project</sub>
 
 </div>
