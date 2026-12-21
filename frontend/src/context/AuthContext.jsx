@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { tokenStore } from '../api/tokenStore';
 import { UNAUTHORIZED_EVENT } from '../api/axios';
 import { authService } from '../services/authService';
-import { profileService } from '../services/profileService';
+import { normalizeProfile, profileService } from '../services/profileService';
 import { companyService } from '../services/companyService';
 import { getTokenExpiry, isTokenExpired } from '../utils/jwt';
 
@@ -19,18 +19,37 @@ export function AuthProvider({ children }) {
     }
     return t;
   });
-  const [profile, setProfile] = useState(null);
+  const [profile, setProfileState] = useState(null);
   // loading | ready | error
   const [status, setStatus] = useState(token ? 'loading' : 'ready');
   const [bootError, setBootError] = useState(null);
   const timer = useRef(null);
+  const profileRef = useRef(null);
+  const lastFetchedRef = useRef(0);
+  const inFlightRef = useRef(null);
+
+  const setProfile = useCallback((next) => {
+    if (typeof next !== 'function') {
+      profileRef.current = next;
+      lastFetchedRef.current = next ? Date.now() : 0;
+    }
+    setProfileState((prev) => {
+      const resolved = typeof next === 'function' ? next(prev) : next;
+      profileRef.current = resolved;
+      lastFetchedRef.current = resolved ? Date.now() : 0;
+      return resolved;
+    });
+  }, []);
 
   const clearSession = useCallback(() => {
     clearTimeout(timer.current);
     tokenStore.clear();
     companyService.clearCache();
+    profileRef.current = null;
+    lastFetchedRef.current = 0;
+    inFlightRef.current = null;
     setToken(null);
-    setProfile(null);
+    setProfileState(null);
     setBootError(null);
     setStatus('ready');
   }, []);
@@ -42,27 +61,46 @@ export function AuthProvider({ children }) {
   }, [clearSession, navigate]);
 
   // `initial` is true only while restoring a saved session, so sign-in forms are not unmounted mid-request.
+  // `maxAgeMs` lets views like Dashboard reuse a profile that was fetched seconds earlier.
   const loadProfile = useCallback(
-    async ({ initial = false } = {}) => {
+    async ({ initial = false, maxAgeMs = 0 } = {}) => {
+      if (maxAgeMs > 0 && profileRef.current && Date.now() - lastFetchedRef.current < maxAgeMs) {
+        return profileRef.current;
+      }
+
+      if (inFlightRef.current) {
+        return inFlightRef.current;
+      }
+
       if (initial) {
         setStatus('loading');
         setBootError(null);
       }
-      try {
-        const p = await profileService.me();
-        setProfile(p);
-        setStatus('ready');
-        return p;
-      } catch (err) {
-        if (err.response || err.sessionExpired) {
-          // The server answered but rejected the token / user: the session is no good.
-          clearSession();
-        } else if (initial) {
-          setBootError(err.parsed?.message || 'Unable to reach the server.');
-          setStatus('error');
+
+      const promise = (async () => {
+        try {
+          const p = await profileService.me();
+          profileRef.current = p;
+          lastFetchedRef.current = Date.now();
+          setProfileState(p);
+          setStatus('ready');
+          return p;
+        } catch (err) {
+          if (err.response || err.sessionExpired) {
+            // The server answered but rejected the token / user: the session is no good.
+            clearSession();
+          } else if (initial) {
+            setBootError(err.parsed?.message || 'Unable to reach the server.');
+            setStatus('error');
+          }
+          throw err;
+        } finally {
+          inFlightRef.current = null;
         }
-        throw err;
-      }
+      })();
+
+      inFlightRef.current = promise;
+      return promise;
     },
     [clearSession],
   );
@@ -92,12 +130,24 @@ export function AuthProvider({ children }) {
   }, [token, clearSession]);
 
   const establish = useCallback(
-    async (jwt) => {
+    async (authResult) => {
+      const jwt = typeof authResult === 'string' ? authResult : authResult?.token;
+      const incomingProfile = typeof authResult === 'object' ? authResult?.profile : null;
+
       tokenStore.set(jwt);
       setToken(jwt);
+
+      if (incomingProfile) {
+        const normalized = normalizeProfile(incomingProfile);
+        setProfile(normalized);
+        setBootError(null);
+        setStatus('ready');
+        return normalized;
+      }
+
       return loadProfile();
     },
-    [loadProfile],
+    [loadProfile, setProfile],
   );
 
   const login = useCallback(async (credentials) => establish(await authService.login(credentials)), [establish]);
@@ -118,9 +168,9 @@ export function AuthProvider({ children }) {
       logout,
       setProfile,
       retryBoot: () => loadProfile({ initial: true }).catch(() => {}),
-      reloadProfile: () => loadProfile(),
+      reloadProfile: (opts) => loadProfile(opts),
     }),
-    [token, profile, status, bootError, login, register, logout, loadProfile],
+    [token, profile, status, bootError, login, register, logout, setProfile, loadProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

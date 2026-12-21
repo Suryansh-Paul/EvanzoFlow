@@ -100,8 +100,11 @@ export default function DashboardPage() {
     return { upcoming, recent };
   }, [isEmployer]);
 
-  // Fresh completion % from GET /api/profile/me
-  useEffect(() => { reloadProfile().catch(() => {}); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  // Reuse the profile if fetched within the last 30s (e.g., right after login/onboarding)
+  useEffect(() => {
+    reloadProfile({ maxAgeMs: 30_000 }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cards = kpis(stats.data, isEmployer);
   const first = formatFirstName(profile?.name);
